@@ -1,0 +1,65 @@
+security:
+    # InMemoryUser идёт первым: фабрика хэшеров берёт первое совпадение по instanceof,
+    # а InMemoryUser тоже реализует PasswordAuthenticatedUserInterface (важно для when@test).
+    password_hashers:
+        Symfony\Component\Security\Core\User\InMemoryUser: 'auto'
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: email
+        # In-memory провайдер администратора (App\Security\AdminUserProvider extends InMemoryUserProvider):
+        # env-переменные нельзя использовать как ключи в memory.users.
+        admin_memory:
+            id: App\Security\AdminUserProvider
+
+    role_hierarchy:
+        ROLE_ADMIN: ROLE_USER
+
+    firewalls:
+        dev:
+            pattern: ^/(_profiler|_wdt|assets|build)/
+            security: false
+
+        admin:
+            pattern: ^/admin
+            stateless: true
+            provider: admin_memory
+            http_basic:
+                realm: 'DepGuard Admin'
+
+        main:
+            lazy: true
+            provider: app_user_provider
+            user_checker: App\Security\UserChecker
+            entry_point: App\Security\AuthenticationEntryPoint
+            form_login:
+                login_path: app_login
+                check_path: app_login
+                enable_csrf: true
+                default_target_path: app_dashboard
+            login_throttling:
+                max_attempts: 5
+            logout:
+                path: app_logout
+                target: app_home
+
+    access_control:
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/(login|register|verify|reset-password), roles: PUBLIC_ACCESS }
+        - { path: ^/api, roles: ROLE_USER }
+        - { path: ^/(dashboard|projects|profile), roles: ROLE_USER }
+
+when@test:
+    security:
+        password_hashers:
+            # В тестах ADMIN_PASSWORD_HASH хранится открытым текстом (admin-test-pass).
+            Symfony\Component\Security\Core\User\InMemoryUser:
+                algorithm: plaintext
+            Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
+                algorithm: auto
+                cost: 4
+                time_cost: 3
+                memory_cost: 10

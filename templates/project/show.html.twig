@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ project.name }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {{ vite_entry_link_tags('project') }}
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {{ vite_entry_script_tags('project') }}
+{% endblock %}
+
+{% block body %}
+    <p>
+        <a class="btn btn--link" href="{{ path('app_dashboard') }}">← К проектам</a>
+    </p>
+
+    <div id="project-app"
+         data-project-id="{{ project.id }}"
+         data-api-url="{{ path('api_project_show', {id: project.id}) }}"
+         data-vulnerabilities-url="{{ path('api_project_vulnerabilities', {id: project.id}) }}"
+         data-scan-url="{{ path('api_project_scan', {id: project.id}) }}"
+         data-scan-status-url="{{ path('api_project_scan_status', {id: project.id}) }}"
+         data-dashboard-url="{{ path('app_dashboard') }}"
+         data-csrf-token="{{ csrf_token('api') }}"
+         data-osv-url-base="https://osv.dev/vulnerability/">
+        <noscript>Для работы страницы проекта нужен JavaScript.</noscript>
+        <h1>{{ project.name }}</h1>
+        <p class="text-muted">Загрузка…</p>
+    </div>
+{% endblock %}

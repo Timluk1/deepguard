@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Вход — DepGuard{% endblock %}
+
+{% block body %}
+<section class="card card--narrow">
+    <h1 class="card__title">Вход</h1>
+
+    {% if error %}
+        <div class="flash flash--error">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+    {% endif %}
+
+    <form method="post" action="{{ path('app_login') }}" class="form">
+        <div class="form__row">
+            <label for="username" class="form__label">Email</label>
+            <input type="email" value="{{ last_username }}" name="_username" id="username"
+                   class="form__input" autocomplete="email" required autofocus>
+        </div>
+
+        <div class="form__row">
+            <label for="password" class="form__label">Пароль</label>
+            <input type="password" name="_password" id="password"
+                   class="form__input" autocomplete="current-password" required>
+        </div>
+
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+        <div class="form__actions">
+            <button type="submit" class="btn btn--primary">Войти</button>
+        </div>
+    </form>
+
+    <p class="card__footer">
+        <a href="{{ path('app_forgot_password_request') }}">Забыли пароль?</a>
+        · Нет аккаунта? <a href="{{ path('app_register') }}">Зарегистрироваться</a>
+    </p>
+</section>
+{% endblock %}

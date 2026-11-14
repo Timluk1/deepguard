@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Пользователи — админка DepGuard{% endblock %}
+
+{% block body %}
+<section class="card">
+    <h1 class="card__title">Пользователи</h1>
+
+    <form method="get" action="{{ path('admin_user_index') }}" class="form form--inline">
+        <input type="search" name="q" value="{{ query }}" class="form__input" placeholder="Поиск по email" aria-label="Поиск по email">
+        <button type="submit" class="btn">Найти</button>
+        {% if query %}
+            <a href="{{ path('admin_user_index') }}" class="btn">Сбросить</a>
+        {% endif %}
+    </form>
+
+    {% if users is empty %}
+        <p>Пользователи не найдены.</p>
+    {% else %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Email</th>
+                    <th>Роли</th>
+                    <th>Подтверждён</th>
+                    <th>Заблокирован</th>
+                    <th>Зарегистрирован</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.roles|join(', ') }}</td>
+                        <td>{{ user.verified ? 'Да' : 'Нет' }}</td>
+                        <td>{{ user.blocked ? 'Да' : 'Нет' }}</td>
+                        <td>{{ user.createdAt|date('d.m.Y H:i') }}</td>
+                        <td class="table__actions">
+                            <a href="{{ path('admin_user_edit', {id: user.id}) }}" class="btn btn--small">Изменить</a>
+                            <form method="post" action="{{ path('admin_user_delete', {id: user.id}) }}"
+                                  onsubmit="return confirm('Удалить пользователя {{ user.email|e('js') }} вместе с его проектами?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete-user' ~ user.id) }}">
+                                <button type="submit" class="btn btn--small btn--danger">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</section>
+{% endblock %}

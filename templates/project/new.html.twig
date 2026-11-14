@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Новый проект{% endblock %}
+
+{% block body %}
+    <header class="page-header">
+        <h1>Новый проект</h1>
+        <div class="page-header__actions">
+            <a class="btn btn--outline" href="{{ path('app_dashboard') }}">← К проектам</a>
+        </div>
+    </header>
+
+    <div class="card card--narrow">
+        <p class="text-muted">
+            Загрузите lock-файл — DepGuard разберёт список зависимостей и проверит их по базе уязвимостей OSV.dev.
+        </p>
+
+        {{ form_start(form, {attr: {class: 'form', novalidate: 'novalidate'}}) }}
+            {{ form_errors(form) }}
+            {{ form_row(form.name) }}
+            {{ form_row(form.description) }}
+            {{ form_row(form.ecosystem) }}
+            {{ form_row(form.lockfile) }}
+
+            <div class="form__actions">
+                <button type="submit" class="btn btn--primary">Создать и просканировать</button>
+            </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

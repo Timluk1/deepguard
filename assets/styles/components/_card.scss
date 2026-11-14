@@ -1,0 +1,73 @@
+@use '../variables' as *;
+@use '../mixins' as *;
+
+.card {
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    box-shadow: $shadow;
+    padding: $space-4;
+    margin-bottom: $space-4;
+
+    @include up($bp-md) {
+        padding: $space-5;
+    }
+
+    &__header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: $space-2;
+        margin-bottom: $space-4;
+    }
+
+    &__title {
+        margin: 0;
+        font-size: 1.1rem;
+    }
+
+    &__body > :last-child {
+        margin-bottom: 0;
+    }
+
+    &__footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $space-2;
+        margin-top: $space-4;
+        padding-top: $space-4;
+        border-top: 1px solid $color-border;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: $space-2;
+    }
+
+    &--narrow {
+        max-width: 480px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    // Карточка-показатель (дашборд, сводки)
+    &--stat {
+        text-align: center;
+    }
+
+    &__value {
+        display: block;
+        font-size: 1.8rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    &__label {
+        display: block;
+        color: $color-muted;
+        font-size: $font-size-sm;
+    }
+}

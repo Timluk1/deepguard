@@ -1,0 +1,21 @@
+# see https://symfony.com/doc/current/reference/configuration/framework.html
+framework:
+    secret: '%env(APP_SECRET)%'
+
+    # Классические (stateful) CSRF-токены: формы, form_login, logout и JSON API (token id "api").
+    csrf_protection: true
+
+    session: true
+
+    # Пакет "vite" для картинок из assets/images: {{ asset('assets/images/logo.svg', 'vite') }}
+    # (pentatrion/vite-bundle, раздел «Assets» документации).
+    assets:
+        packages:
+            vite:
+                version_strategy: 'Pentatrion\ViteBundle\Asset\ViteAssetVersionStrategy'
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file

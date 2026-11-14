@@ -1,0 +1,5 @@
+pentatrion_vite:
+    # Каталог веб-корня относительно корня проекта
+    public_directory: public
+    # Каталог сборки внутри public_directory (совпадает с vite-plugin-symfony по умолчанию)
+    build_directory: build

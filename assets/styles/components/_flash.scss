@@ -1,0 +1,38 @@
+@use '../variables' as *;
+
+.flashes {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    margin-bottom: $space-5;
+}
+
+.flash {
+    padding: $space-3 $space-4;
+    border: 1px solid $color-info;
+    border-left-width: 4px;
+    border-radius: $radius-sm;
+    background: $color-info-soft;
+    color: $color-text;
+
+    &--success {
+        border-color: $color-success;
+        background: $color-success-soft;
+    }
+
+    &--error,
+    &--danger {
+        border-color: $color-danger;
+        background: $color-danger-soft;
+    }
+
+    &--warning {
+        border-color: $color-warning;
+        background: $color-warning-soft;
+    }
+
+    &--info {
+        border-color: $color-info;
+        background: $color-info-soft;
+    }
+}

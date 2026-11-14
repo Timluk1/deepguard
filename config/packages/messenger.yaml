@@ -1,0 +1,30 @@
+framework:
+    messenger:
+        failure_transport: failed
+
+        transports:
+            # https://symfony.com/doc/current/messenger.html#transport-configuration
+            async:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                retry_strategy:
+                    max_retries: 3
+                    delay: 1000
+                    multiplier: 2
+            failed:
+                dsn: 'doctrine://default?queue_name=failed'
+
+        routing:
+            Symfony\Component\Mailer\Messenger\SendEmailMessage: async
+            App\Message\ScanProjectMessage: async
+
+# В тестах сообщения только складываются в память — воркер не нужен, БД-таблица messenger_messages тоже.
+# Проверка в тестах: /** @var InMemoryTransport $t */ $t = static::getContainer()->get('messenger.transport.async');
+# $t->getSent(). Письма через Mailer попадают в очередь: используйте assertQueuedEmailCount().
+when@test:
+    framework:
+        messenger:
+            transports:
+                async:
+                    dsn: 'in-memory://'
+                failed:
+                    dsn: 'in-memory://'

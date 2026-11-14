@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="DepGuard">
+  <path d="M32 4 8 13v17c0 15.2 10.2 26.6 24 30 13.8-3.4 24-14.8 24-30V13L32 4z" fill="#2f5f8f"/>
+  <path d="M32 9.3 13 16.4V30c0 12.3 8 21.6 19 24.8V9.3z" fill="#3b73ab"/>
+  <path d="m22.5 32.5 6.5 6.5 13-13" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

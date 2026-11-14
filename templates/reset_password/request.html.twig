@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Сброс пароля — DepGuard{% endblock %}
+
+{% block body %}
+<section class="card card--narrow">
+    <h1 class="card__title">Сброс пароля</h1>
+
+    <p>Укажите email, с которым вы регистрировались, — мы пришлём ссылку для установки нового пароля.</p>
+
+    {{ form_start(requestForm, {attr: {class: 'form', novalidate: 'novalidate'}}) }}
+        {{ form_row(requestForm.email) }}
+
+        <div class="form__actions">
+            <button type="submit" class="btn btn--primary">Отправить ссылку</button>
+        </div>
+    {{ form_end(requestForm) }}
+
+    <p class="card__footer"><a href="{{ path('app_login') }}">Вернуться ко входу</a></p>
+</section>
+{% endblock %}

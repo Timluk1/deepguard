@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Подтверждение email — DepGuard</title>
+</head>
+<body style="font-family: Arial, sans-serif; color: #1f2937; line-height: 1.5;">
+    <h1 style="font-size: 20px;">Добро пожаловать в DepGuard!</h1>
+
+    <p>Вы зарегистрировались с адресом <strong>{{ userEmail }}</strong>. Чтобы активировать аккаунт, подтвердите email:</p>
+
+    <p>
+        <a href="{{ signedUrl|raw }}"
+           style="display: inline-block; padding: 10px 18px; background: #2563eb; color: #ffffff; text-decoration: none; border-radius: 6px;">
+            Подтвердить email
+        </a>
+    </p>
+
+    <p>Если кнопка не работает, скопируйте ссылку в браузер:<br>
+        <span style="word-break: break-all;">{{ signedUrl|raw }}</span>
+    </p>
+
+    <p>Ссылка действительна до {{ expiresAt|date('d.m.Y H:i') }}.</p>
+
+    <p style="color: #6b7280; font-size: 12px;">Если вы не регистрировались в DepGuard, просто проигнорируйте это письмо.</p>
+</body>
+</html>

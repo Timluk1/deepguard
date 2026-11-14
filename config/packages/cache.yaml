@@ -1,0 +1,8 @@
+framework:
+    cache:
+        # Unique name of your app: used to compute stable namespaces for cache keys.
+        #prefix_seed: depguard
+
+        # The "app" cache stores to the filesystem by default.
+        #app: cache.adapter.filesystem
+        #system: cache.adapter.system

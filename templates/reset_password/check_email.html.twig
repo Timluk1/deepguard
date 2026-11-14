@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Проверьте почту — DepGuard{% endblock %}
+
+{% block body %}
+<section class="card card--narrow">
+    <h1 class="card__title">Проверьте почту</h1>
+
+    <p>Если аккаунт с указанным email существует, мы отправили на него письмо со ссылкой для сброса пароля.
+        Ссылка действительна до {{ resetToken.expiresAt|date('d.m.Y H:i') }}.</p>
+
+    <p>Письмо не пришло? Проверьте папку «Спам» или <a href="{{ path('app_forgot_password_request') }}">запросите ссылку ещё раз</a>.</p>
+</section>
+{% endblock %}

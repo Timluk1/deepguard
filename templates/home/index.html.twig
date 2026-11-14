@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Мониторинг уязвимостей зависимостей{% endblock %}
+
+{% block body %}
+    <section class="hero">
+        <img class="hero__logo" src="{{ asset('assets/images/logo.svg', 'vite') }}" alt="" width="72" height="72">
+        <h1 class="hero__title">DepGuard</h1>
+        <p class="hero__lead">
+            Загрузите <code>composer.lock</code> или <code>package-lock.json</code> — DepGuard проверит каждую
+            зависимость по базе OSV.dev, оценит риск проекта и сообщит на почту о новых уязвимостях.
+        </p>
+        <div class="hero__actions">
+            <a class="btn btn--primary btn--lg" href="{{ path('app_register') }}">Зарегистрироваться</a>
+            <a class="btn btn--outline btn--lg" href="{{ path('app_login') }}">Войти</a>
+        </div>
+    </section>
+
+    <section class="grid grid--3">
+        <div class="card">
+            <h2 class="card__title">PHP и JavaScript</h2>
+            <p class="text-muted">Поддерживаются экосистемы Packagist (Composer) и npm, включая dev-зависимости.</p>
+        </div>
+        <div class="card">
+            <h2 class="card__title">Оценка риска A–F</h2>
+            <p class="text-muted">Уязвимости группируются по критичности, а проект получает понятную итоговую оценку.</p>
+        </div>
+        <div class="card">
+            <h2 class="card__title">Повторные проверки</h2>
+            <p class="text-muted">Сканирование выполняется в фоне; о новых уязвимостях приходит письмо-отчёт.</p>
+        </div>
+    </section>
+{% endblock %}

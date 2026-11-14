@@ -1,0 +1,109 @@
+@use 'sass:color';
+@use '../variables' as *;
+@use '../mixins' as *;
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: $space-2;
+    padding: $space-2 $space-4;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    background: $color-surface;
+    color: $color-text;
+    font: inherit;
+    font-size: $font-size-sm;
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color $transition, border-color $transition, color $transition;
+
+    &:hover {
+        background: $color-surface-alt;
+        text-decoration: none;
+        color: $color-text;
+    }
+
+    &:focus-visible {
+        @include focus-ring;
+    }
+
+    &:disabled,
+    &--disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+    &--primary {
+        background: $color-primary;
+        border-color: $color-primary;
+        color: #fff;
+
+        &:hover {
+            background: $color-primary-hover;
+            border-color: $color-primary-hover;
+            color: #fff;
+        }
+    }
+
+    &--danger {
+        background: $color-danger;
+        border-color: $color-danger;
+        color: #fff;
+
+        &:hover {
+            background: color.adjust($color-danger, $lightness: -8%);
+            border-color: color.adjust($color-danger, $lightness: -8%);
+            color: #fff;
+        }
+    }
+
+    &--outline {
+        background: transparent;
+        border-color: $color-primary;
+        color: $color-primary;
+
+        &:hover {
+            background: $color-primary-soft;
+            color: $color-primary-hover;
+        }
+    }
+
+    &--link {
+        border-color: transparent;
+        background: transparent;
+        color: $color-primary;
+        padding-left: 0;
+        padding-right: 0;
+
+        &:hover {
+            background: transparent;
+            text-decoration: underline;
+            color: $color-primary-hover;
+        }
+    }
+
+    &--sm,
+    &--small {
+        padding: $space-1 $space-3;
+        font-size: $font-size-xs;
+    }
+
+    &--lg {
+        padding: $space-3 $space-5;
+        font-size: $font-size-base;
+    }
+
+    &--block {
+        width: 100%;
+    }
+}
+
+// Кнопка внутри inline-формы (удаление, повторное сканирование)
+.inline-form {
+    display: inline;
+    margin: 0;
+}

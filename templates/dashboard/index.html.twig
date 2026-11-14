@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Дашборд{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {{ vite_entry_link_tags('dashboard') }}
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {{ vite_entry_script_tags('dashboard') }}
+{% endblock %}
+
+{% block body %}
+    <header class="page-header">
+        <h1>Мои проекты</h1>
+        <div class="page-header__actions">
+            <a class="btn btn--primary" href="{{ path('app_project_new') }}">Создать проект</a>
+        </div>
+    </header>
+
+    <div id="dashboard-app"
+         data-api-url="{{ path('api_projects_list') }}"
+         data-stats-url="{{ path('api_stats') }}"
+         data-csrf-token="{{ csrf_token('api') }}"
+         data-new-project-url="{{ path('app_project_new') }}"
+         data-project-url-template="{{ path('app_project_show', {id: 0}) }}">
+        <noscript>Для работы дашборда нужен JavaScript.</noscript>
+        <p class="text-muted">Загрузка…</p>
+    </div>
+{% endblock %}

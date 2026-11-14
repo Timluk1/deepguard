@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Профиль — DepGuard{% endblock %}
+
+{% block body %}
+<section class="card">
+    <h1 class="card__title">Профиль</h1>
+
+    <dl class="profile">
+        <dt class="profile__term">Email</dt>
+        <dd class="profile__value">{{ user.email }}</dd>
+
+        <dt class="profile__term">Email подтверждён</dt>
+        <dd class="profile__value">{{ user.verified ? 'Да' : 'Нет' }}</dd>
+
+        <dt class="profile__term">Роли</dt>
+        <dd class="profile__value">{{ user.roles|join(', ') }}</dd>
+
+        <dt class="profile__term">Зарегистрирован</dt>
+        <dd class="profile__value">{{ user.createdAt|date('d.m.Y H:i') }}</dd>
+    </dl>
+
+    <div class="card__actions">
+        <a href="{{ path('app_profile_password') }}" class="btn btn--primary">Сменить пароль</a>
+        <a href="{{ path('app_logout') }}" class="btn">Выйти</a>
+    </div>
+</section>
+{% endblock %}

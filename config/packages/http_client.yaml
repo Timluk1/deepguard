@@ -1,0 +1,12 @@
+framework:
+    http_client:
+        scoped_clients:
+            # Сервис "osv.client"; в сервисах внедряется как HttpClientInterface $osvClient.
+            osv.client:
+                base_uri: 'https://api.osv.dev'
+                timeout: 15
+                headers:
+                    Content-Type: 'application/json'
+                    Accept: 'application/json'
+                retry_failed:
+                    max_retries: 3

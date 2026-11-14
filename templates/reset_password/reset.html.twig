@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Новый пароль — DepGuard{% endblock %}
+
+{% block body %}
+<section class="card card--narrow">
+    <h1 class="card__title">Новый пароль</h1>
+
+    {{ form_start(resetForm, {attr: {class: 'form', novalidate: 'novalidate'}}) }}
+        {{ form_row(resetForm.plainPassword.first) }}
+        {{ form_row(resetForm.plainPassword.second) }}
+        <p class="form__hint">Не менее 8 символов; используйте буквы разного регистра, цифры и спецсимволы.</p>
+
+        <div class="form__actions">
+            <button type="submit" class="btn btn--primary">Сохранить пароль</button>
+        </div>
+    {{ form_end(resetForm) }}
+</section>
+{% endblock %}

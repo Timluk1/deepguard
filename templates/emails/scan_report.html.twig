@@ -1,0 +1,100 @@
+{% set severity_colors = {
+    'CRITICAL': '#b91c1c',
+    'HIGH': '#ea580c',
+    'MEDIUM': '#ca8a04',
+    'LOW': '#2563eb',
+    'UNKNOWN': '#6b7280'
+} %}
+{% set grade_colors = {
+    'A': '#15803d', 'B': '#65a30d', 'C': '#ca8a04', 'D': '#ea580c', 'E': '#dc2626', 'F': '#991b1b'
+} %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Отчёт о сканировании — {{ project.name }}</title>
+</head>
+<body style="margin:0;padding:0;background:#f3f4f6;font-family:Arial,Helvetica,sans-serif;color:#111827;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;padding:24px 0;">
+    <tr>
+        <td align="center">
+            <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:8px;overflow:hidden;">
+                <tr>
+                    <td style="background:#111827;color:#ffffff;padding:20px 24px;font-size:20px;font-weight:bold;">
+                        DepGuard
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding:24px;">
+                        <h1 style="margin:0 0 12px;font-size:20px;">Новые критичные уязвимости в проекте «{{ project.name }}»</h1>
+                        <p style="margin:0 0 16px;font-size:14px;line-height:1.5;">
+                            Сканирование
+                            {% if run.finishedAt %}от {{ run.finishedAt|date('d.m.Y H:i') }}{% endif %}
+                            обнаружило {{ items|length }} новых уязвимостей уровня CRITICAL/HIGH
+                            (всего новых: {{ newTotal }}, всего уязвимостей: {{ run.vulnerabilitiesCount }}).
+                        </p>
+
+                        <p style="margin:0 0 20px;font-size:14px;">
+                            Оценка риска:
+                            <span style="display:inline-block;padding:4px 10px;border-radius:4px;color:#ffffff;font-weight:bold;background:{{ grade_colors[riskGrade] ?? '#6b7280' }};">
+                                {{ riskGrade }} · {{ riskScore }}/100
+                            </span>
+                        </p>
+
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13px;">
+                            <thead>
+                            <tr>
+                                <th align="left" style="padding:8px;border-bottom:2px solid #e5e7eb;">Уровень</th>
+                                <th align="left" style="padding:8px;border-bottom:2px solid #e5e7eb;">Уязвимость</th>
+                                <th align="left" style="padding:8px;border-bottom:2px solid #e5e7eb;">Пакеты</th>
+                                <th align="left" style="padding:8px;border-bottom:2px solid #e5e7eb;">Исправлено в</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for item in items %}
+                                {% set vuln = item.vulnerability %}
+                                <tr>
+                                    <td valign="top" style="padding:8px;border-bottom:1px solid #e5e7eb;">
+                                        <span style="display:inline-block;padding:2px 6px;border-radius:4px;color:#ffffff;font-size:11px;font-weight:bold;background:{{ severity_colors[vuln.severity.value] ?? '#6b7280' }};">
+                                            {{ vuln.severity.label }}
+                                        </span>
+                                    </td>
+                                    <td valign="top" style="padding:8px;border-bottom:1px solid #e5e7eb;">
+                                        <a href="https://osv.dev/vulnerability/{{ vuln.osvId|url_encode }}" style="color:#1d4ed8;font-weight:bold;">{{ vuln.osvId }}</a>
+                                        {% if vuln.aliases is not empty %}
+                                            <span style="color:#6b7280;">({{ vuln.aliases|join(', ') }})</span>
+                                        {% endif %}
+                                        <div style="margin-top:4px;">{{ vuln.summary }}</div>
+                                    </td>
+                                    <td valign="top" style="padding:8px;border-bottom:1px solid #e5e7eb;font-family:Consolas,monospace;">
+                                        {{ item.packages|join(', ') }}
+                                    </td>
+                                    <td valign="top" style="padding:8px;border-bottom:1px solid #e5e7eb;font-family:Consolas,monospace;">
+                                        {{ vuln.fixedVersion ?? '—' }}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+
+                        <p style="margin:24px 0 0;text-align:center;">
+                            <a href="{{ url('app_project_show', {id: project.id}) }}"
+                               style="display:inline-block;padding:12px 20px;background:#1d4ed8;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold;">
+                                Открыть проект
+                            </a>
+                        </p>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding:16px 24px;background:#f9fafb;color:#6b7280;font-size:12px;">
+                        Это письмо отправлено автоматически сервисом DepGuard, потому что вы владелец проекта.
+                        Данные об уязвимостях предоставлены OSV.dev.
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

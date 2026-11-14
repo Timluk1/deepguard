@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Редактирование пользователя — админка DepGuard{% endblock %}
+
+{% block body %}
+<section class="card card--narrow">
+    <h1 class="card__title">Пользователь {{ user.email }}</h1>
+
+    <p>ID: {{ user.id }} · зарегистрирован {{ user.createdAt|date('d.m.Y H:i') }}</p>
+
+    {{ form_start(form, {attr: {class: 'form'}}) }}
+        {{ form_row(form.roles) }}
+        {{ form_row(form.isVerified) }}
+        {{ form_row(form.isBlocked) }}
+
+        <div class="form__actions">
+            <button type="submit" class="btn btn--primary">Сохранить</button>
+            <a href="{{ path('admin_user_index') }}" class="btn">Назад к списку</a>
+        </div>
+    {{ form_end(form) }}
+
+    <form method="post" action="{{ path('admin_user_delete', {id: user.id}) }}" class="form"
+          onsubmit="return confirm('Удалить пользователя {{ user.email|e('js') }} вместе с его проектами?');">
+        <input type="hidden" name="_token" value="{{ csrf_token('delete-user' ~ user.id) }}">
+        <button type="submit" class="btn btn--danger">Удалить пользователя</button>
+    </form>
+</section>
+{% endblock %}

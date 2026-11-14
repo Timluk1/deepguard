@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}DepGuard{% endblock %}{% if not (block('title')|trim ends with 'DepGuard') %} — DepGuard{% endif %}</title>
+        <link rel="icon" type="image/svg+xml" href="{{ asset('assets/images/logo.svg', 'vite') }}">
+        {% block stylesheets %}
+            {{ vite_entry_link_tags('app') }}
+        {% endblock %}
+
+        {% block javascripts %}
+            {{ vite_entry_script_tags('app') }}
+        {% endblock %}
+    </head>
+    <body>
+        {{ include('_partials/_header.html.twig') }}
+
+        <main class="main">
+            <div class="container">
+                {{ include('_partials/_flashes.html.twig') }}
+
+                {% block body %}{% endblock %}
+            </div>
+        </main>
+
+        <footer class="footer">
+            <div class="container">
+                DepGuard · мониторинг уязвимостей зависимостей · данные <a href="https://osv.dev" rel="noopener" target="_blank">OSV.dev</a>
+            </div>
+        </footer>
+    </body>
+</html>

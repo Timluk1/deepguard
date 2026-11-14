@@ -1,0 +1,108 @@
+@use '../variables' as *;
+@use '../mixins' as *;
+
+// Обёртка для горизонтальной прокрутки на узких экранах: <div class="table-wrap"><table class="table">
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    background: $color-surface;
+
+    .table {
+        border: 0;
+        margin: 0;
+    }
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    background: $color-surface;
+    font-size: $font-size-sm;
+    margin-bottom: $space-4;
+
+    th,
+    td {
+        padding: $space-2 $space-3;
+        text-align: left;
+        vertical-align: middle;
+        border-bottom: 1px solid $color-border;
+
+        @include up($bp-md) {
+            padding: $space-3 $space-4;
+        }
+    }
+
+    th {
+        background: $color-surface-alt;
+        color: $color-muted;
+        font-size: $font-size-xs;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    tbody tr:hover {
+        background: $color-surface-alt;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: $space-2;
+        white-space: nowrap;
+    }
+
+    &__empty {
+        padding: $space-5;
+        text-align: center;
+        color: $color-muted;
+    }
+
+    .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+        font-family: $font-mono;
+        font-size: $font-size-xs;
+    }
+}
+
+// Пары «термин — значение» (страница профиля, сведения о проекте)
+.profile {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-1 $space-4;
+    margin: 0 0 $space-4;
+
+    @include up($bp-sm) {
+        grid-template-columns: minmax(140px, max-content) 1fr;
+        gap: $space-3 $space-5;
+    }
+
+    &__term {
+        color: $color-muted;
+        font-size: $font-size-sm;
+        font-weight: 500;
+    }
+
+    &__value {
+        margin: 0 0 $space-3;
+        word-break: break-word;
+
+        @include up($bp-sm) {
+            margin-bottom: 0;
+        }
+    }
+}

@@ -1,0 +1,72 @@
+// Палитра
+$color-bg: #f4f6f9;
+$color-surface: #ffffff;
+$color-surface-alt: #f8fafc;
+$color-border: #dfe4ea;
+$color-text: #1f2a37;
+$color-muted: #64707d;
+
+$color-primary: #2f5f8f;
+$color-primary-hover: #264e76;
+$color-primary-soft: #e6eef7;
+
+$color-success: #2e7d50;
+$color-success-soft: #e7f4ec;
+$color-danger: #b83232;
+$color-danger-soft: #fbeaea;
+$color-warning: #a8670a;
+$color-warning-soft: #fdf3e2;
+$color-info: #2f5f8f;
+$color-info-soft: #e6eef7;
+
+// Критичность уязвимостей
+$sev-critical: #8e1b1b;
+$sev-high: #d0521b;
+$sev-medium: #c99312;
+$sev-low: #3a78b5;
+$sev-unknown: #7a8591;
+
+// Оценка риска A…F
+$risk-a: #2e7d50;
+$risk-b: #5f9a3a;
+$risk-c: #b8960f;
+$risk-d: #d0731b;
+$risk-e: #c4472a;
+$risk-f: #8e1b1b;
+
+// Статусы сканирования
+$status-pending: #7a8591;
+$status-running: #2f5f8f;
+$status-done: #2e7d50;
+$status-failed: #b83232;
+
+// Типографика
+$font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+$font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+$font-size-base: 1rem;
+$font-size-sm: 0.875rem;
+$font-size-xs: 0.75rem;
+$line-height: 1.55;
+
+// Отступы
+$space-1: 0.25rem;
+$space-2: 0.5rem;
+$space-3: 0.75rem;
+$space-4: 1rem;
+$space-5: 1.5rem;
+$space-6: 2rem;
+$space-7: 3rem;
+
+// Прочее
+$radius: 8px;
+$radius-sm: 5px;
+$radius-pill: 999px;
+$shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+$shadow: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
+$transition: 0.15s ease-in-out;
+$container-width: 1120px;
+
+// Брейкпоинты
+$bp-sm: 576px;
+$bp-md: 768px;
+$bp-lg: 1024px;

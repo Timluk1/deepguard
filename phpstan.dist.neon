@@ -1,0 +1,11 @@
+# Расширения phpstan-symfony и phpstan-doctrine подключаются автоматически через phpstan/extension-installer.
+# Перед анализом нужен скомпилированный dev-контейнер: composer phpstan сам выполняет cache:warmup --env=dev.
+parameters:
+    level: 8
+    paths:
+        - src
+        - tests
+    symfony:
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
+    doctrine:
+        objectManagerLoader: tests/object-manager.php

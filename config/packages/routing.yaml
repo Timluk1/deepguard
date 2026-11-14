@@ -1,0 +1,10 @@
+framework:
+    router:
+        # Базовый URL для генерации абсолютных ссылок вне HTTP-запроса
+        # (письма из воркера Messenger, консольные команды).
+        default_uri: '%env(DEFAULT_URI)%'
+
+when@prod:
+    framework:
+        router:
+            strict_requirements: null

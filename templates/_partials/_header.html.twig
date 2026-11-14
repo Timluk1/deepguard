@@ -1,0 +1,35 @@
+{% set current_route = app.current_route %}
+
+{% macro nav_link(route, label, current_route) %}
+    <li>
+        <a class="nav__link{{ current_route == route ? ' nav__link--active' }}" href="{{ path(route) }}"{% if current_route == route %} aria-current="page"{% endif %}>{{ label }}</a>
+    </li>
+{% endmacro %}
+
+<header class="header">
+    <div class="container header__inner">
+        <a class="header__brand" href="{{ path('app_home') }}">
+            <img class="header__logo" src="{{ asset('assets/images/logo.svg', 'vite') }}" alt="" width="32" height="32">
+            <span>DepGuard</span>
+        </a>
+
+        <nav class="nav" aria-label="Основная навигация">
+            <ul class="nav__list">
+                {% if app.user and app.request.pathInfo starts with '/admin' %}
+                    {# Администратор (firewall "admin", HTTP Basic) #}
+                    {{ _self.nav_link('admin_user_index', 'Пользователи', current_route) }}
+                    <li><span class="nav__user">{{ app.user.userIdentifier }}</span></li>
+                {% elseif app.user %}
+                    {{ _self.nav_link('app_dashboard', 'Дашборд', current_route) }}
+                    {{ _self.nav_link('app_project_new', 'Новый проект', current_route) }}
+                    {{ _self.nav_link('app_profile', 'Профиль', current_route) }}
+                    <li><span class="nav__user" title="{{ app.user.userIdentifier }}">{{ app.user.userIdentifier }}</span></li>
+                    <li><a class="nav__link" href="{{ logout_path('main') }}">Выход</a></li>
+                {% else %}
+                    {{ _self.nav_link('app_login', 'Вход', current_route) }}
+                    {{ _self.nav_link('app_register', 'Регистрация', current_route) }}
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+</header>

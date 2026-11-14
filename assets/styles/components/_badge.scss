@@ -1,0 +1,145 @@
+@use 'sass:color';
+@use '../variables' as *;
+
+// Бейдж критичности: <span class="badge badge--critical">Критическая</span>
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15em 0.6em;
+    border-radius: $radius-pill;
+    font-size: $font-size-xs;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    color: #fff;
+    background: $sev-unknown;
+
+    &--critical {
+        background: $sev-critical;
+    }
+
+    &--high {
+        background: $sev-high;
+    }
+
+    &--medium {
+        background: $sev-medium;
+        color: #2b2103;
+    }
+
+    &--low {
+        background: $sev-low;
+    }
+
+    &--unknown {
+        background: $sev-unknown;
+    }
+
+    // Нейтральный бейдж (экосистема, dev-зависимость)
+    &--muted {
+        background: $color-surface-alt;
+        color: $color-muted;
+        border: 1px solid $color-border;
+    }
+}
+
+// Оценка риска: <span class="risk risk--b">B · 24</span>
+.risk {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.2em;
+    padding: 0.2em 0.6em;
+    border-radius: $radius-sm;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+    background: $sev-unknown;
+
+    &--a {
+        background: $risk-a;
+    }
+
+    &--b {
+        background: $risk-b;
+    }
+
+    &--c {
+        background: $risk-c;
+        color: #2b2103;
+    }
+
+    &--d {
+        background: $risk-d;
+    }
+
+    &--e {
+        background: $risk-e;
+    }
+
+    &--f {
+        background: $risk-f;
+    }
+
+    &--lg {
+        font-size: 1.6rem;
+        min-width: 2.4em;
+        padding: 0.25em 0.5em;
+    }
+}
+
+// Статус сканирования: <span class="status status--running">Выполняется</span>
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font-size: $font-size-sm;
+    font-weight: 500;
+    color: $status-pending;
+
+    &::before {
+        content: '';
+        width: 0.55em;
+        height: 0.55em;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    &--pending {
+        color: $status-pending;
+    }
+
+    &--running {
+        color: $status-running;
+
+        &::before {
+            animation: status-pulse 1.2s ease-in-out infinite;
+        }
+    }
+
+    &--done {
+        color: $status-done;
+    }
+
+    &--failed {
+        color: $status-failed;
+    }
+}
+
+@keyframes status-pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.25;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .status--running::before {
+        animation: none;
+    }
+}

@@ -1,0 +1,19 @@
+@use 'variables' as *;
+
+// Мобильная вёрстка по умолчанию, расширение — от брейкпоинта и выше
+@mixin up($bp) {
+    @media (min-width: $bp) {
+        @content;
+    }
+}
+
+@mixin down($bp) {
+    @media (max-width: ($bp - 0.02px)) {
+        @content;
+    }
+}
+
+@mixin focus-ring {
+    outline: 2px solid rgba($color-primary, 0.45);
+    outline-offset: 2px;
+}

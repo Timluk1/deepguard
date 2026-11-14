@@ -1,0 +1,51 @@
+{
+    "_readme": [
+        "Тестовый composer.lock для функциональных и unit-тестов DepGuard.",
+        "После разбора LockfileParser: 4 зависимости (dev-main пропускается, psr/log из packages-dev сливается с production-записью, у symfony/console убирается префикс v)."
+    ],
+    "content-hash": "00000000000000000000000000000000",
+    "packages": [
+        {
+            "name": "guzzlehttp/guzzle",
+            "version": "6.5.0",
+            "type": "library"
+        },
+        {
+            "name": "symfony/console",
+            "version": "v5.4.0",
+            "type": "library"
+        },
+        {
+            "name": "psr/log",
+            "version": "1.1.4",
+            "type": "library"
+        },
+        {
+            "name": "acme/branch-only",
+            "version": "dev-main",
+            "type": "library"
+        }
+    ],
+    "packages-dev": [
+        {
+            "name": "phpunit/phpunit",
+            "version": "9.5.0",
+            "type": "library"
+        },
+        {
+            "name": "psr/log",
+            "version": "1.1.4",
+            "type": "library"
+        }
+    ],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": [],
+    "prefer-stable": true,
+    "prefer-lowest": false,
+    "platform": {
+        "php": ">=8.2"
+    },
+    "platform-dev": [],
+    "plugin-api-version": "2.6.0"
+}
