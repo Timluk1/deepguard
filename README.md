@@ -8,33 +8,62 @@
 
 ![Дашборд](docs/screenshots/03-dashboard.png)
 
-## Быстрый старт
+## Запуск
 
-Нужны **PHP 8.2+**, **Composer**, **Node.js 20+** и **Docker** (в нём поднимаются PostgreSQL и Mailpit).
+### Что нужно
 
-**Windows** — двойной клик или из терминала:
+| Инструмент | Версия | Зачем |
+|---|---|---|
+| PHP | **8.2+** (проверено на 8.3) | бэкенд, Symfony 7.4 |
+| Composer | 2.x | PHP-зависимости |
+| Node.js | **20.19+** или 22+ (npm идёт в комплекте) | сборка фронтенда — Vite 6, `sass` требует Node ≥ 20.19 |
+| Docker | с Compose v2 (`docker compose`, не `docker-compose`) | PostgreSQL 17 и Mailpit |
+
+PHP-расширения: `pdo_pgsql`, `intl`, `mbstring`, `openssl`, `curl`, `fileinfo` (плюс стандартные `ctype`, `iconv`, `json`).
+Проверить — `php -m`. На Windows включаются раскомментированием строк `extension=...` в `php.ini`
+(где он лежит — `php --ini`).
+
+### Первый запуск
 
 ```bash
-setup.bat
+composer setup
+```
+
+Команда делает по порядку (описание — в `scripts.setup` в `composer.json`):
+
+```bash
+docker compose up -d --wait                       # PostgreSQL (5432) и Mailpit (SMTP 1025, веб 8025), ждёт готовности БД
+composer install --no-interaction
+npm install
+npm run build
+php bin/init-admin.php                            # хэш пароля админа → .env.local
+php bin/console doctrine:migrations:migrate -n
+php bin/console doctrine:fixtures:load -n         # демо-данные
+php bin/console app:projects:rescan --sync        # скан демо-проекта через OSV.dev, нужен интернет
+```
+
+`composer setup` можно запускать повторно, но **демо-данные при этом пересоздаются**, а всё, что вы добавили в БД, удаляется.
+Если упал только последний шаг (нет сети), его можно повторить отдельно.
+
+Пароль админа по умолчанию — `admin123`. Другой задаётся через переменную `ADMIN_PASSWORD` при первом запуске.
+Чтобы сменить его позже, удалите строку `ADMIN_PASSWORD_HASH` из `.env.local` и запустите `php bin/init-admin.php` ещё раз.
+Если вписываете хэш вручную (`php bin/console security:hash-password`), берите его **в одинарные кавычки**,
+иначе `$` в bcrypt-хэше будет воспринят как переменная.
+
+### Запуск
+
+В двух терминалах:
+
+```bash
+php -S 127.0.0.1:8000 -t public
 ```
 
 ```bash
-start.bat
+php bin/console messenger:consume async -vv
 ```
 
-**Linux / macOS:**
-
-```bash
-./setup.sh
-```
-
-```bash
-./start.sh
-```
-
-`setup` делается один раз: поднимает контейнеры, ставит зависимости, собирает фронтенд, применяет миграции,
-загружает демо-данные и сразу сканирует демо-проект. Его можно запускать повторно — демо-данные пересоздаются.
-`start` запускает веб-сервер и воркер очереди и открывает:
+Второй — воркер очереди: без него сканы не выполняются и письма не уходят.
+Для разработки фронтенда можно в третьем терминале держать `npm run dev` (Vite с hot reload) вместо `npm run build`.
 
 - приложение — http://127.0.0.1:8000
 - Mailpit (все письма приложения) — http://localhost:8025
@@ -42,21 +71,20 @@ start.bat
 | Вход | Логин | Пароль |
 |---|---|---|
 | Пользователь | `demo@depguard.local` | `Demo-Pass-2026!` |
-| Админка `/admin/users` | `admin` | `admin123` |
+| Админка `/admin/users` | `admin` | `admin123` (или ваш `ADMIN_PASSWORD`) |
 
-Пароль администратора задаётся в начале `setup.ps1` / `setup.sh` и сохраняется хэшем в `.env.local`.
+Остановить базу и Mailpit — `docker compose down` (данные останутся в volume; `docker compose down -v` удалит и их).
 
 ### Если что-то не запускается
 
-- **PHP-расширения.** Нужны `pdo_pgsql`, `intl`, `mbstring`, `openssl`, `curl`, `fileinfo` — скрипт `setup` проверит их сам
-  и подскажет, каких не хватает и где лежит `php.ini`.
+- **`could not find driver`** — не включено расширение `pdo_pgsql`.
 - **Windows и SSL.** Укажите в `php.ini` CA-бандл (https://curl.se/ca/cacert.pem), иначе запросы к OSV могут обрываться:
   ```ini
   curl.cainfo = "C:\path\to\cacert.pem"
   openssl.cafile = "C:\path\to\cacert.pem"
   ```
 - **Порт 5432 занят** локальным PostgreSQL — остановите его или поменяйте порт в `compose.yaml` и `DATABASE_URL` (`.env.local`).
-- **Политика выполнения PowerShell** — `.bat`-файлы уже запускают скрипты с `-ExecutionPolicy Bypass`.
+- **Админка не пускает** — проверьте, что хэш в `.env.local` в одинарных кавычках.
 
 ## Возможности
 
@@ -123,31 +151,6 @@ start.bat
 
 PHP 8.2+, Symfony 7.4 LTS, Doctrine ORM + Migrations, PostgreSQL, Messenger (транспорт Doctrine), Mailer,
 HttpClient, Monolog, Twig, Vite + Vue 3 + SCSS (`pentatrion/vite-bundle`), PHPUnit 11, PHPStan (level 8).
-
-## Ручная установка
-
-То же, что делает `setup`, по шагам:
-
-```bash
-docker compose up -d
-composer install
-npm install && npm run build
-php bin/console security:hash-password      # хэш → .env.local: ADMIN_PASSWORD_HASH='...' (в одинарных кавычках!)
-php bin/console doctrine:migrations:migrate -n
-php bin/console doctrine:fixtures:load -n
-```
-
-Запуск — в двух терминалах:
-
-```bash
-php -S 127.0.0.1:8000 -t public
-```
-
-```bash
-php bin/console messenger:consume async -vv
-```
-
-Для разработки фронтенда вместо `npm run build` можно держать запущенным `npm run dev` (или `start.bat -Dev` / `./start.sh --dev`).
 
 ## Консольные команды
 
