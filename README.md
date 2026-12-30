@@ -36,7 +36,6 @@ docker compose up -d --wait                       # PostgreSQL (5432) и Mailpit
 composer install --no-interaction
 npm install
 npm run build
-php bin/init-admin.php                            # хэш пароля админа → .env.local
 php bin/console doctrine:migrations:migrate -n
 php bin/console doctrine:fixtures:load -n         # демо-данные
 php bin/console app:projects:rescan --sync        # скан демо-проекта через OSV.dev, нужен интернет
@@ -45,25 +44,19 @@ php bin/console app:projects:rescan --sync        # скан демо-проек
 `composer setup` можно запускать повторно, но **демо-данные при этом пересоздаются**, а всё, что вы добавили в БД, удаляется.
 Если упал только последний шаг (нет сети), его можно повторить отдельно.
 
-Пароль админа по умолчанию — `admin123`. Другой задаётся через переменную `ADMIN_PASSWORD` при первом запуске.
-Чтобы сменить его позже, удалите строку `ADMIN_PASSWORD_HASH` из `.env.local` и запустите `php bin/init-admin.php` ещё раз.
-Если вписываете хэш вручную (`php bin/console security:hash-password`), берите его **в одинарные кавычки**,
-иначе `$` в bcrypt-хэше будет воспринят как переменная.
-
 ### Запуск
 
-В двух терминалах:
+Откройте Docker Desktop и запустите в корне проекта:
 
 ```bash
-php -S 127.0.0.1:8000 -t public
+composer start
 ```
 
-```bash
-php bin/console messenger:consume async -vv
-```
+Команда поднимает PostgreSQL и Mailpit через Docker Compose, затем запускает веб-сервер и воркер очереди для сканов и писем.
+`Ctrl+C` останавливает веб-сервер и воркер. Если Windows попросит подтвердить остановку, нажмите `Y`.
 
-Второй — воркер очереди: без него сканы не выполняются и письма не уходят.
-Для разработки фронтенда можно в третьем терминале держать `npm run dev` (Vite с hot reload) вместо `npm run build`.
+Для разработки фронтенда можно в отдельном терминале держать `npm run dev` (Vite с hot reload) вместо `npm run build`.
+При обновлении существующей установки примените схему командой `php bin/console doctrine:migrations:migrate -n`.
 
 - приложение — http://127.0.0.1:8000
 - Mailpit (все письма приложения) — http://localhost:8025
@@ -71,22 +64,27 @@ php bin/console messenger:consume async -vv
 | Вход | Логин | Пароль |
 |---|---|---|
 | Пользователь | `demo@depguard.local` | `Demo-Pass-2026!` |
-| Админка `/admin/users` | `admin` | `admin123` (или ваш `ADMIN_PASSWORD`) |
 
 Остановить базу и Mailpit — `docker compose down` (данные останутся в volume; `docker compose down -v` удалит и их).
 
 ### Если что-то не запускается
 
 - **`could not find driver`** — не включено расширение `pdo_pgsql`.
+- **`Directory public does not exist`** при ручном запуске PHP — используйте `composer start`, он передаёт PHP абсолютный путь к `public`.
 - **Windows и SSL.** Укажите в `php.ini` CA-бандл (https://curl.se/ca/cacert.pem), иначе запросы к OSV могут обрываться:
   ```ini
   curl.cainfo = "C:\path\to\cacert.pem"
   openssl.cafile = "C:\path\to\cacert.pem"
   ```
 - **Порт 5432 занят** локальным PostgreSQL — остановите его или поменяйте порт в `compose.yaml` и `DATABASE_URL` (`.env.local`).
-- **Админка не пускает** — проверьте, что хэш в `.env.local` в одинарных кавычках.
 
 ## Возможности
+
+### Публичная лента уязвимостей
+
+На главной странице без входа доступны поиск по идентификаторам OSV, CVE и GHSA, заголовкам и карточки уязвимостей.
+Порядок записей определяется первым появлением в DepGuard. В карточке доступны дата публикации в OSV, описание последствий, затронутые версии и исправления, если эти сведения есть в отчёте.
+В ленте используются общие данные OSV.dev без имён проектов, аккаунтов или установленных у пользователей версий зависимостей.
 
 ### Аккаунт
 
@@ -127,7 +125,15 @@ php bin/console messenger:consume async -vv
 
 ### Админка
 
-`/admin/users`, вход по HTTP Basic. Поиск пользователей по email, редактирование, блокировка, удаление.
+Пользователи с ролью `ROLE_ADMIN` видят ссылку «Админка» после входа через `/login`. На странице `/admin/users` можно искать, редактировать, блокировать и удалять пользователей.
+
+Чтобы назначить первого администратора после установки или обновления, выберите существующий аккаунт с подтверждённым email и выполните команду, подставив его адрес.
+
+```bash
+php bin/console app:user:grant-admin you@example.com
+```
+
+Войдите с email и паролем этого аккаунта. Затем роли других пользователей можно менять в админке.
 
 ![Админка](docs/screenshots/08-admin.png)
 
@@ -160,6 +166,7 @@ HttpClient, Monolog, Twig, Vite + Vue 3 + SCSS (`pentatrion/vite-bundle`), PHPUn
 | `php bin/console app:projects:rescan -p ID` | то же для одного проекта |
 | `php bin/console app:projects:rescan --sync` | просканировать сразу, без воркера, и вывести таблицу |
 | `php bin/console app:user:change-password <email>` | сменить пароль пользователя |
+| `php bin/console app:user:grant-admin <email>` | назначить роль администратора |
 | `php bin/console messenger:failed:show` | упавшие сообщения очереди |
 
 ## Тесты
@@ -172,7 +179,7 @@ composer check      # всё вместе
 
 - Тестовая БД `depguard_test` создаётся автоматически в `tests/bootstrap.php`, каждый тест выполняется в транзакции
   с откатом (DAMA Doctrine Test Bundle).
-- Только unit-тесты без PostgreSQL: `SKIP_DB_RESET=1 vendor/bin/phpunit tests/Unit`.
+- Только unit-тесты без PostgreSQL: `composer test:unit`.
 - Функциональным тестам нужен собранный фронтенд (`npm run build`).
 - В сеть тесты не ходят: OSV подменяется `MockHttpClient` и JSON-фикстурами из `tests/Fixtures/osv/`.
 

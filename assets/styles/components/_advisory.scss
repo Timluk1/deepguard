@@ -1,0 +1,149 @@
+@use '../variables' as *;
+@use '../mixins' as *;
+
+.advisory-feed__heading {
+    align-items: flex-start;
+}
+
+.advisory-feed__lead {
+    max-width: 62ch;
+    margin: $space-2 0 0;
+    color: $color-muted;
+}
+
+.advisory-search {
+    max-width: 740px;
+    margin-bottom: $space-5;
+}
+
+.advisory-list {
+    margin: 0;
+    padding: 0;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    background: $color-surface;
+    list-style: none;
+}
+
+.advisory-entry {
+    display: grid;
+    gap: $space-2;
+    padding: $space-3 $space-4;
+
+    & + & {
+        border-top: 1px solid $color-border;
+    }
+
+    @include up($bp-md) {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: $space-5;
+    }
+}
+
+.advisory-entry__link {
+    display: grid;
+    gap: $space-1;
+    color: $color-text;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.advisory-id {
+    color: $color-primary;
+    font-size: $font-size-sm;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.advisory-entry__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-2 $space-3;
+    color: $color-muted;
+    font-size: $font-size-sm;
+
+    @include up($bp-md) {
+        justify-content: flex-end;
+    }
+}
+
+.advisory-empty {
+    padding: $space-4;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    background: $color-surface;
+    color: $color-muted;
+}
+
+.advisory-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-3;
+    margin-top: $space-4;
+    color: $color-muted;
+    font-size: $font-size-sm;
+}
+
+.advisory-report {
+    display: grid;
+    justify-items: start;
+    gap: $space-5;
+    max-width: 860px;
+    margin-inline: auto;
+    overflow-wrap: anywhere;
+}
+
+.advisory-report__back {
+    font-size: $font-size-sm;
+}
+
+.advisory-report__header {
+    h1 {
+        max-width: 31ch;
+        margin-bottom: $space-2;
+    }
+
+    p {
+        margin-bottom: $space-2;
+    }
+}
+
+.advisory-report__dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-3 $space-5;
+    width: 100%;
+    margin: 0;
+    padding: $space-3 0;
+    border-block: 1px solid $color-border;
+
+    dt {
+        color: $color-muted;
+        font-size: $font-size-sm;
+    }
+
+    dd {
+        margin: 0;
+        font-weight: 600;
+    }
+}
+
+.advisory-report__aliases {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-1 $space-2;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.advisory-markdown {
+    max-width: 72ch;
+
+    > :last-child {
+        margin-bottom: 0;
+    }
+}

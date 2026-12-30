@@ -176,7 +176,7 @@ final class ScanService
             ++$fetched;
 
             if (null === $vulnerability) {
-                $vulnerability = new Vulnerability();
+                $vulnerability = new Vulnerability($now);
                 $vulnerability->setOsvId($id);
                 $this->entityManager->persist($vulnerability);
             }

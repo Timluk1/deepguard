@@ -2,27 +2,56 @@
 
 {% block title %}Редактирование пользователя — админка DepGuard{% endblock %}
 
-{% block body %}
-<section class="card card--narrow">
-    <h1 class="card__title">Пользователь {{ user.email }}</h1>
-
-    <p>ID: {{ user.id }} · зарегистрирован {{ user.createdAt|date('d.m.Y H:i') }}</p>
-
-    {{ form_start(form, {attr: {class: 'form'}}) }}
-        {{ form_row(form.roles) }}
-        {{ form_row(form.isVerified) }}
-        {{ form_row(form.isBlocked) }}
-
-        <div class="form__actions">
-            <button type="submit" class="btn btn--primary">Сохранить</button>
-            <a href="{{ path('admin_user_index') }}" class="btn">Назад к списку</a>
+{% macro checkbox(field) %}
+    <div>
+        <div class="form__check">
+            {{ form_widget(field) }}
+            {{ form_label(field) }}
         </div>
-    {{ form_end(form) }}
+        {{ form_errors(field) }}
+    </div>
+{% endmacro %}
 
-    <form method="post" action="{{ path('admin_user_delete', {id: user.id}) }}" class="form"
-          onsubmit="return confirm('Удалить пользователя {{ user.email|e('js') }} вместе с его проектами?');">
-        <input type="hidden" name="_token" value="{{ csrf_token('delete-user' ~ user.id) }}">
-        <button type="submit" class="btn btn--danger">Удалить пользователя</button>
-    </form>
-</section>
+{% block body %}
+    <section class="card card--narrow admin-user-edit">
+        <header class="card__header">
+            <div>
+                <h1 class="card__title">Пользователь {{ user.email }}</h1>
+                <p class="admin-user-edit__meta text-muted text-small">ID {{ user.id }} · зарегистрирован {{ user.createdAt|date('d.m.Y H:i') }}</p>
+            </div>
+        </header>
+
+        {{ form_start(form, {attr: {class: 'form'}}) }}
+            {{ form_errors(form) }}
+
+            <fieldset class="admin-user-edit__group">
+                <legend>{{ form.roles.vars.label|trans }}</legend>
+                <div class="admin-user-edit__checks">
+                    {% for role in form.roles %}
+                        {{ _self.checkbox(role) }}
+                    {% endfor %}
+                </div>
+                {{ form_errors(form.roles) }}
+            </fieldset>
+
+            <fieldset class="admin-user-edit__group">
+                <legend>Статус аккаунта</legend>
+                <div class="admin-user-edit__checks">
+                    {{ _self.checkbox(form.isVerified) }}
+                    {{ _self.checkbox(form.isBlocked) }}
+                </div>
+            </fieldset>
+
+            <div class="form__actions">
+                <button type="submit" class="btn btn--primary">Сохранить</button>
+                <a href="{{ path('admin_user_index') }}" class="btn">Назад к списку</a>
+            </div>
+        {{ form_end(form) }}
+
+        <form method="post" action="{{ path('admin_user_delete', {id: user.id}) }}" class="card__footer"
+              onsubmit="return confirm('Удалить пользователя {{ user.email|e('js') }} вместе с его проектами?');">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete-user' ~ user.id) }}">
+            <button type="submit" class="btn btn--danger">Удалить пользователя</button>
+        </form>
+    </section>
 {% endblock %}

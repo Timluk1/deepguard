@@ -6,12 +6,16 @@
 <section class="card">
     <h1 class="card__title">Пользователи</h1>
 
-    <form method="get" action="{{ path('admin_user_index') }}" class="form form--inline">
-        <input type="search" name="q" value="{{ query }}" class="form__input" placeholder="Поиск по email" aria-label="Поиск по email">
-        <button type="submit" class="btn">Найти</button>
-        {% if query %}
-            <a href="{{ path('admin_user_index') }}" class="btn">Сбросить</a>
-        {% endif %}
+    <form method="get" action="{{ path('admin_user_index') }}" class="form form--inline admin-user-search" role="search">
+        <div class="form__row">
+            <input type="search" name="q" value="{{ query }}" class="form__input" placeholder="Поиск по email" aria-label="Поиск по email">
+        </div>
+        <div class="form__actions">
+            <button type="submit" class="btn">Найти</button>
+            {% if query %}
+                <a href="{{ path('admin_user_index') }}" class="btn">Сбросить</a>
+            {% endif %}
+        </div>
     </form>
 
     {% if users is empty %}

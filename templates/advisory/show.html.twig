@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ advisory.osv_id }}{% endblock %}
+
+{% block body %}
+    <article class="card advisory-report">
+        <a class="advisory-report__back" href="{{ path('app_home') }}">К ленте уязвимостей</a>
+
+        <header class="advisory-report__header">
+            {% if advisory.summary and advisory.summary != advisory.osv_id %}
+                <p class="advisory-id">{{ advisory.osv_id }}</p>
+                <h1>{{ advisory.summary }}</h1>
+            {% else %}
+                <h1>{{ advisory.osv_id }}</h1>
+            {% endif %}
+            <span class="badge badge--{{ advisory.severity|lower }}">{{ advisory.severity }}</span>
+        </header>
+
+        <dl class="advisory-report__dates">
+            <div>
+                <dt>Впервые в DepGuard</dt>
+                <dd><time datetime="{{ advisory.first_seen_at|date('Y-m-d') }}">{{ advisory.first_seen_at|date('d.m.Y') }}</time></dd>
+            </div>
+            {% if advisory.published_at %}
+                <div>
+                    <dt>Опубликовано в OSV</dt>
+                    <dd><time datetime="{{ advisory.published_at|date('Y-m-d') }}">{{ advisory.published_at|date('d.m.Y') }}</time></dd>
+                </div>
+            {% endif %}
+            {% if advisory.modified_at and advisory.modified_at != advisory.published_at %}
+                <div>
+                    <dt>Обновлено в OSV</dt>
+                    <dd><time datetime="{{ advisory.modified_at|date('Y-m-d') }}">{{ advisory.modified_at|date('d.m.Y') }}</time></dd>
+                </div>
+            {% endif %}
+        </dl>
+
+        {% if aliases %}
+            <section aria-labelledby="advisory-aliases">
+                <h2 id="advisory-aliases">Другие идентификаторы</h2>
+                <ul class="advisory-report__aliases">
+                    {% for alias in aliases %}
+                        <li><code>{{ alias }}</code></li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        {% if report.impact %}
+            <section aria-labelledby="advisory-impact">
+                <h2 id="advisory-impact">Описание и последствия</h2>
+                <div class="advisory-markdown">{{ report.impact|raw }}</div>
+            </section>
+        {% endif %}
+
+        {% if report.affected %}
+            <section aria-labelledby="advisory-affected">
+                <h2 id="advisory-affected">Затронутые версии и компоненты</h2>
+                <div class="advisory-markdown">{{ report.affected|raw }}</div>
+            </section>
+        {% endif %}
+
+        <section aria-labelledby="advisory-remediation">
+            <h2 id="advisory-remediation">Исправления и меры защиты</h2>
+            {% if report.remediation %}
+                <div class="advisory-markdown">{{ report.remediation|raw }}</div>
+            {% else %}
+                <p>Проверьте исправления для своей версии в записи OSV.dev.</p>
+            {% endif %}
+        </section>
+
+        <a class="btn btn--outline" href="https://osv.dev/vulnerability/{{ advisory.osv_id|url_encode }}" rel="noreferrer">Первичный отчёт на OSV.dev</a>
+    </article>
+{% endblock %}

@@ -15,14 +15,13 @@
 
         <nav class="nav" aria-label="Основная навигация">
             <ul class="nav__list">
-                {% if app.user and app.request.pathInfo starts with '/admin' %}
-                    {# Администратор (firewall "admin", HTTP Basic) #}
-                    {{ _self.nav_link('admin_user_index', 'Пользователи', current_route) }}
-                    <li><span class="nav__user">{{ app.user.userIdentifier }}</span></li>
-                {% elseif app.user %}
+                {% if app.user %}
                     {{ _self.nav_link('app_dashboard', 'Дашборд', current_route) }}
                     {{ _self.nav_link('app_project_new', 'Новый проект', current_route) }}
                     {{ _self.nav_link('app_profile', 'Профиль', current_route) }}
+                    {% if is_granted('ROLE_ADMIN') %}
+                        {{ _self.nav_link('admin_user_index', 'Админка', current_route) }}
+                    {% endif %}
                     <li><span class="nav__user" title="{{ app.user.userIdentifier }}">{{ app.user.userIdentifier }}</span></li>
                     <li><a class="nav__link" href="{{ logout_path('main') }}">Выход</a></li>
                 {% else %}

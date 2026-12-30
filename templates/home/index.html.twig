@@ -1,33 +1,74 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Мониторинг уязвимостей зависимостей{% endblock %}
+{% block title %}Лента уязвимостей{% endblock %}
 
 {% block body %}
-    <section class="hero">
-        <img class="hero__logo" src="{{ asset('assets/images/logo.svg', 'vite') }}" alt="" width="72" height="72">
-        <h1 class="hero__title">DepGuard</h1>
-        <p class="hero__lead">
-            Загрузите <code>composer.lock</code> или <code>package-lock.json</code> — DepGuard проверит каждую
-            зависимость по базе OSV.dev, оценит риск проекта и сообщит на почту о новых уязвимостях.
-        </p>
-        <div class="hero__actions">
-            <a class="btn btn--primary btn--lg" href="{{ path('app_register') }}">Зарегистрироваться</a>
-            <a class="btn btn--outline btn--lg" href="{{ path('app_login') }}">Войти</a>
-        </div>
-    </section>
+    <section class="advisory-feed" aria-labelledby="advisory-feed-title">
+        <header class="page-header advisory-feed__heading">
+            <div>
+                <h1 id="advisory-feed-title">Лента уязвимостей</h1>
+                <p class="advisory-feed__lead">Публичные записи OSV.dev. Первыми идут те, которые DepGuard недавно обнаружил при сканировании.</p>
+            </div>
+            <div class="page-header__actions">
+                {% if app.user %}
+                    <a class="btn btn--outline" href="{{ path('app_dashboard') }}">Мои проекты</a>
+                {% else %}
+                    <a class="btn btn--outline" href="{{ path('app_register') }}">Зарегистрироваться</a>
+                {% endif %}
+            </div>
+        </header>
 
-    <section class="grid grid--3">
-        <div class="card">
-            <h2 class="card__title">PHP и JavaScript</h2>
-            <p class="text-muted">Поддерживаются экосистемы Packagist (Composer) и npm, включая dev-зависимости.</p>
-        </div>
-        <div class="card">
-            <h2 class="card__title">Оценка риска A–F</h2>
-            <p class="text-muted">Уязвимости группируются по критичности, а проект получает понятную итоговую оценку.</p>
-        </div>
-        <div class="card">
-            <h2 class="card__title">Повторные проверки</h2>
-            <p class="text-muted">Сканирование выполняется в фоне; о новых уязвимостях приходит письмо-отчёт.</p>
-        </div>
+        <form class="form form--inline advisory-search" action="{{ path('app_home') }}" method="get" role="search" aria-label="Поиск по ленте">
+            <div class="form__row">
+                <label for="advisory-search">Поиск по идентификатору или заголовку</label>
+                <input id="advisory-search" type="search" name="q" value="{{ search }}" maxlength="120" placeholder="CVE, GHSA или название пакета">
+            </div>
+            <button type="submit" class="btn btn--primary">Найти</button>
+            {% if search %}
+                <a class="btn btn--link" href="{{ path('app_home') }}">Сбросить</a>
+            {% endif %}
+        </form>
+
+        {% if advisories %}
+            <ul class="advisory-list">
+                {% for advisory in advisories %}
+                    <li class="advisory-entry">
+                        <a class="advisory-entry__link" href="{{ path('app_advisory_show', {osvId: advisory.osv_id}) }}">
+                            <span class="advisory-id">{{ advisory.osv_id }}</span>
+                            {% if advisory.summary and advisory.summary != advisory.osv_id %}
+                                <span>{{ advisory.summary }}</span>
+                            {% endif %}
+                        </a>
+                        <div class="advisory-entry__meta">
+                            <span class="badge badge--{{ advisory.severity|lower }}">{{ advisory.severity }}</span>
+                            <time datetime="{{ advisory.first_seen_at|date('Y-m-d') }}">{{ advisory.first_seen_at|date('d.m.Y') }}</time>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="advisory-empty">
+                {% if page > 1 %}
+                    На этой странице нет записей. <a href="{{ path('app_home', search ? {q: search} : {}) }}">К началу ленты</a>
+                {% elseif search %}
+                    По этому запросу ничего не нашлось. Проверьте идентификатор или попробуйте другое слово.
+                {% else %}
+                    Здесь появятся записи после первого сканирования, которое найдёт уязвимости.
+                {% endif %}
+            </p>
+        {% endif %}
+
+        {% if page > 1 or hasNextPage %}
+            {% set filters = search ? {q: search} : {} %}
+            <nav class="advisory-pagination" aria-label="Страницы ленты">
+                {% if page > 1 %}
+                    <a class="btn btn--outline" rel="prev" href="{{ path('app_home', page == 2 ? filters : filters|merge({page: page - 1})) }}">Назад</a>
+                {% endif %}
+                <span>Страница {{ page }}</span>
+                {% if hasNextPage %}
+                    <a class="btn btn--outline" rel="next" href="{{ path('app_home', filters|merge({page: page + 1})) }}">Дальше</a>
+                {% endif %}
+            </nav>
+        {% endif %}
     </section>
 {% endblock %}
